@@ -11,15 +11,27 @@
             <h3>Tambah Buku</h3>
         </div>
 
+        @if ($errors->any())
+            <div class="alert alert-danger mx-3 mt-3">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="card-body">
             <div class="row mb-3">
                 <div class="col-6">
                     <label for="book_category_id" class="form-label">Kategori Buku</label>
                     <select name="book_category_id" id="book_category_id" class="form-select">
-                        <option disabled hidden selected>Pilih</option>
+                        <option disabled hidden {{ old('book_category_id') ? '' : 'selected' }}>Pilih</option>
                         {{-- opsi kategori buku sesuai data yang dari controller (db) --}}
                         @foreach ($bookCategories as $category)
-                            <option value="{{ $category->id }}">{{ $category['name'] }}</option>
+                            <option value="{{ $category->id }}" {{ old('book_category_id') == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
                         @endforeach
                     </select>
                     @error('book_category_id')
@@ -69,27 +81,30 @@
                 <div class="col-6">
                     <label for="languange" class="form-label">Bahasa</label>
                     <select name="languange" id="languange" class="form-select">
-                        <option disabled hidden selected>Pilih</option>
-                        <option value="Indonesia">Indonesia</option>
-                        <option value="English">English</option>
-                        <option value="Japan">Japan</option>
-                        <option value="Arabic">Arabic</option>
+                        <option disabled hidden {{ old('languange') ? '' : 'selected' }}>Pilih</option>
+                        <option value="Indonesia" {{ old('languange') == 'Indonesia' ? 'selected' : '' }}>Indonesia</option>
+                        <option value="English" {{ old('languange') == 'English' ? 'selected' : '' }}>English</option>
+                        <option value="Japan" {{ old('languange') == 'Japan' ? 'selected' : '' }}>Japan</option>
+                        <option value="Arabic" {{ old('languange') == 'Arabic' ? 'selected' : '' }}>Arabic</option>
                     </select>
+                    @error('languange')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
             </div>
 
             <div class="row mb-3">
                 <div class="col-6">
-                    <label for="release_data" class="form-label">Tanggal Terbit</label>
-                    <input type="date" name="release_data" id="release_data" class="form-control">
-                    @error('release_data')
+                    <label for="release_date" class="form-label">Tanggal Terbit</label>
+                    <input type="date" name="release_date" id="release_date" class="form-control" value="{{ old('release_date') }}">
+                    @error('release_date')
                         <small class="text-danger">{{ $message }}</small>
                     @enderror
                 </div>
 
                 <div class="col-6">
                     <label for="page_of_book" class="form-label">Jumlah Halaman</label>
-                    <input type="number" name="page_of_book" id="page_of_book" class="form-control">
+                    <input type="number" name="page_of_book" id="page_of_book" class="form-control" value="{{ old('page_of_book') }}">
                     @error('page_of_book')
                         <small class="text-danger">{{ $message }}</small>
                     @enderror
@@ -125,6 +140,7 @@
                     <button type="submit" class="btn btn-primary">Kirim</button>
                 </div>
             </div>
+        </div>
     </form>
 @endsection
 
@@ -134,9 +150,15 @@
             theme: 'snow'
         });
 
-        document.querySelector('#description_input').value = '-';
+        @if(old('description'))
+            quill.root.innerHTML = {!! json_encode(old('description')) !!};
+        @endif
 
         quill.on('text-change', function() {
+            document.querySelector('#description_input').value = quill.root.innerHTML;
+        });
+
+        document.querySelector('form').addEventListener('submit', function() {
             document.querySelector('#description_input').value = quill.root.innerHTML;
         });
     </script>

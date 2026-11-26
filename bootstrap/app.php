@@ -15,11 +15,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Mendaftarkan alias middleware dengan nama yang dipakai pada routes/web.php.
         $middleware->alias([
-            'IsLoggedIn' => IsLoggedIn::class,
-            'IsGuest' => IsGuest::class,
-            'IsAdmin' => IsAdmin::class,
+            'isLoggedIn' => IsLoggedIn::class,
+            'isGuest' => IsGuest::class,
+            'isAdmin' => IsAdmin::class,
         ]);
+
+        $middleware->preventRequestForgery(except: [
+            'payments/midtrans-notification',
+        ]);
+        
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -36,7 +36,7 @@ class User extends Authenticatable
         return $this->hasMany(SubscriptionPackageUser::class);
     }
 
-    public function Checkout(): HasMany {
+    public function checkouts(): HasMany {
         return $this->hasMany(Checkout::class);
     }
 }

@@ -5,7 +5,7 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <!-- BEGIN NAVBAR LOGO -->
-            <a href="{{ route('home') }}" aria-label="Tabler" class="navbar-brand navbar-brand-autodark me-3">
+            <a href="{{ route('home') }}" aria-label="Books" class="navbar-brand navbar-brand-autodark me-3">
 
                 <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1cWzAkEdbaCzFQvp6GoJdo2JnNoIYuIibKIpaxoOTvQ&s=10"
                     class="navbar-brand-image">
@@ -32,9 +32,8 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('admin.books.index') }}"
-                            class="nav-link {{ request()->routeIs('admin.books.index') ? 'active' : '' }}"">Buku</a>
+                            class="nav-link {{ request()->routeIs('admin.books.index') ? 'active' : '' }}">Buku</a>
                     </li>
-
                 @else
                     {{-- kategori --}}
                     <div class="dropdown mt-2">
@@ -45,21 +44,26 @@
                         <div class="dropdown-menu dropdown-menu-card" style="min-width: 600px;">
                             <div class="p-3">
                                 <div class="row g-2">
-                                    <div class="col-3">
-                                        <div class="card py-2">
-                                            <div class="card-body p-2 text-center">Kategori 1</div>
+                                    @foreach ($navbarCategories as $category)
+                                        <div class="col-3">
+                                            <a href="{{ route('books.category', $category->slug) }}">
+                                                <div class="card py-2">
+                                                    <div class="card-body p-2 text-center">{{ $category->name }}</div>
+                                                </div>
+                                            </a>
                                         </div>
-                                    </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     {{-- search bar --}}
-                    <div class="input-icon w-100 py-2">
-                        <input type="text" class="form-control form-control-rounded"
+                    <form method="GET" action="{{ route('search') }}" class="input-icon w-100 py-2">
+                        <input type="text" value="{{ request('q') }}" name="q"
+                            class="form-control form-control-rounded"
                             placeholder="Cari Judul, Produk, Buku, Penulis..." />
-                        <span class="input-icon-addon">
+                        {{-- <button type="submit" class="input-icon-addon btn btn-primary">
                             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                 viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                 stroke-linecap="round" stroke-linejoin="round">
@@ -67,19 +71,27 @@
                                 <circle cx="10" cy="10" r="7" />
                                 <line x1="21" y1="21" x2="15" y2="15" />
                             </svg>
-                        </span>
-                    </div>
+                        </button> --}}
+                    </form>
 
-                    {{-- icon keranjang --}}
-                    <div class="mt-3 ms-2">
-                        <i class="fa-solid fa-cart-arrow-down fs-2 text dark"></i>
-                    </div>
                 @endif
 
+                <a href="{{ route('carts') }}" class="btn btn-link mt-1 ms-1" aria-label="Keranjang Belanja"
+                    title="Keranjang Belanja">
+                    <i class="fa-solid fa-cart-arrow-down fs-2 text-dark"></i>
+                </a>
             </ul>
             <div class="navbar-nav flex-row order-md-last ms-auto gap-2">
                 {{-- function check udh ada sesi login atau belum --}}
                 @if (Auth::check())
+                    <a
+                        href="{{ route('profile') }}"
+                        class="btn btn-outline-primary"
+                        aria-label="Profil"
+                        title="Profil"
+                    >
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    </a>
                     <a href="{{ route('logout') }}" class="btn btn-danger">Logout</a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-primary">Login</a>

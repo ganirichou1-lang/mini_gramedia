@@ -4,8 +4,10 @@
     <div class="container mt-5">
         <div class="d-flex justify-content-content-between align-items-center mb-3">
             <h2>Tambah Kategori Buku</h2>
-            <a href="{{ route('admin.book-categories.create') }}" class="justify-content-end ms-auto btn btn-primary">Tambah
-                Kategori Buku</a>
+            <div class="d-flex gap-2 ms-auto">
+                <a href="{{ route('admin.exports.book-categories') }}" class="btn btn-outline-success">Ekspor Excel</a>
+                <a href="{{ route('admin.book-categories.create') }}" class="btn btn-primary">Tambah Kategori Buku</a>
+            </div>
         </div>
         @if (session('success'))
             <div class="alert alert-success">

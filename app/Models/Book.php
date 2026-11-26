@@ -13,6 +13,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Book extends Model
 {
+    protected $fillable = [
+        'cover',
+        'title',
+        'price',
+        'description',
+        'languange',
+        'publisher',
+        'writer',
+        'release_data',
+        'page_of_book',
+        'book_category_id'
+    ];
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(BookCategory::class, 'book_category_id', 'id');
@@ -22,7 +35,36 @@ class Book extends Model
         return $this->hasMany(CheckoutBook::class);
     }
 
+    public function subscriptionPackageBooks(): HasMany
+    {
+        return $this->hasMany(SubscriptionPackageBook::class);
+    }
+
     public function subsctiptionPackageBook(): HasMany {
         return $this->hasMany(SubscriptionPackageBook::class);
+    }
+
+    public function getCoverUrlAttribute(): string
+    {
+        if (empty($this->cover)) {
+            return '';
+        }
+
+        // Ambil nama file dan subfolder covers jika ada
+        if (preg_match('~(covers/[^\s?#\'"]+)~i', $this->cover, $matches)) {
+            return asset('storage/' . $matches[1]);
+        }
+
+        // Jika URL atau path mengandung kata 'storage/'
+        if (preg_match('#storage/(.*)$#i', $this->cover, $matches)) {
+            return asset('storage/' . $matches[1]);
+        }
+
+        // Jika URL eksternal valid
+        if (filter_var($this->cover, FILTER_VALIDATE_URL)) {
+            return $this->cover;
+        }
+
+        return asset('storage/' . ltrim($this->cover, '/'));
     }
 }

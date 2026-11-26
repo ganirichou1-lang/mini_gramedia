@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\BookCategoriesExport;
 use App\Models\BookCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Yajra\DataTables\Facades\DataTables;
 
 class BookCategoryController extends Controller
 {
+    public function export(): BinaryFileResponse
+    {
+        return Excel::download(new BookCategoriesExport, 'kategori-buku.xlsx');
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -68,7 +77,12 @@ class BookCategoryController extends Controller
     {
         $validateData = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:book_categories,slug'],
         ]);
+
+        if (empty($validateData['slug'])) {
+            $validateData['slug'] = Str::slug($validateData['name']);
+        }
 
         BookCategory::create($validateData);
 
@@ -102,7 +116,12 @@ class BookCategoryController extends Controller
 
         $validateData = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:book_categories,slug,' . $bookCategory->id],
         ]);
+
+        if (empty($validateData['slug'])) {
+            $validateData['slug'] = Str::slug($validateData['name']);
+        }
 
         $bookCategory->update($validateData);
 

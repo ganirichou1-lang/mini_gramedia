@@ -3,19 +3,29 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-
-#[Fillable(['checkout_id', 'book_id', 'total_book'])]
 
 class CheckoutBook extends Model
 {
-    public function CheckoutBook(): BelongsTo {
-        return $this->BelongsTo(CheckoutBook::class);
+    protected $fillable = [
+        'checkout_id',
+        'book_id',
+        'subscription_package_id',
+        'price',
+    ];
+
+    public function checkout(): BelongsTo
+    {
+        return $this->belongsTo(Checkout::class);
     }
 
-    public function User(): BelongsTo {
-        return $this->belongsTo(User::class);
+    public function book(): BelongsTo
+    {
+        return $this->belongsTo(Book::class);
+    }
+
+    public function subscriptionPackage(): BelongsTo
+    {
+        return $this->belongsTo(SubscriptionPackage::class);
     }
 }

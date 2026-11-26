@@ -2,52 +2,66 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\SubscriptionPackagesExport;
 use App\Models\SubscriptionPackage;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Yajra\DataTables\Facades\DataTables;
 
 class SubscriptionPackageController extends Controller
 {
+    public function export(): BinaryFileResponse
+    {
+        return Excel::download(new SubscriptionPackagesExport, 'paket-langganan.xlsx');
+    }
+
     /**
-     * Display a listing of the resource.
+     * Menampilkan daftar paket langganan untuk halaman admin.
      */
     public function index(Request $request)
     {
+        // DataTables meminta data dalam format JSON melalui request AJAX.
         if ($request->ajax()) {
-            $model = SubscriptionPackage::query();
+            return DataTables::eloquent(SubscriptionPackage::query())
+                ->addIndexColumn()
+                ->addColumn('action', function ($data) {
+                    // Siapkan URL dan token keamanan untuk tombol aksi paket.
+                    $deleteUrl = route('admin.subscription-packages.destroy', $data->id);
+                    $booksUrl = route('admin.subscription-packages.books', $data->id);
+                    $csrfToken = csrf_field();
+                    $httpMethod = method_field('DELETE');
 
-            return DataTables::eloquent($model)
-            ->addIndexColumn()
+                    // Form hapus meminta konfirmasi sebelum mengirim permintaan DELETE.
+                    $deleteButton = '
+                        <form action="' . $deleteUrl . '" method="POST" class="d-inline">
+                            ' . $csrfToken . $httpMethod . '
+                            <button
+                                type="submit"
+                                class="btn btn-sm btn-danger"
+                                onclick="return confirm(\'Apakah anda yakin ingin menghapus paket langganan ini?\')"
+                            >
+                                Hapus
+                            </button>
+                        </form>
+                    ';
 
-            ->addColumn('action', function($data) {
-                $deleteUrl = route('admin.subscription-packages.destroy', $data->id);
-                $csrf = csrf_field();
-                $method = method_field('DELETE');
-                $btnDelete = '
-                    <form action="'. $deleteUrl .'"
-                    method="POST" class="d-inline">
+                    // Tombol Buku membuka pengelolaan isi paket yang dipilih.
+                    $booksButton = '<a href="' . $booksUrl . '" class="btn btn-sm btn-primary me-2">Buku</a>';
 
-                    '. $csrf . $method.'
-
-                    <button type="submit" class="btn btn-sm btn-danger"
-                    onclick="return confirm(\'Apakah anda yakin ingin menghapus paket langganan ini?\')">
-                        Hapus
-                    </button>
-                    </form>
-                ';
-
-                return $btnDelete;
-            })
-
-            ->rawColumns(['action'])
-            ->toJson();
+                    return $deleteButton . $booksButton;
+                })
+                // Kolom action berisi HTML tombol, bukan teks biasa.
+                ->rawColumns(['action'])
+                ->toJson();
         }
 
+        // Tampilkan halaman admin jika request bukan AJAX.
         return view('admin.subscription-packages.index');
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Menampilkan formulir untuk membuat paket langganan.
      */
     public function create()
     {
@@ -55,10 +69,11 @@ class SubscriptionPackageController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Memvalidasi dan menyimpan paket langganan baru.
      */
     public function store(Request $request)
     {
+        // Validasi data paket sebelum disimpan.
         $validateData = $request->validate([
             'name' => ['required', 'string', 'max:20'],
             'description' => ['required', 'string', 'max:255'],
@@ -66,12 +81,17 @@ class SubscriptionPackageController extends Controller
             'prices' => ['required', 'numeric'],
         ]);
 
+        // Buat paket baru dari data yang sudah tervalidasi.
         SubscriptionPackage::create($validateData);
-        return redirect()->route('admin.subscription-packages.index')->with('success', 'Pilihan paket langganan berhasil ditambahkan!');
+
+        // Kembali ke daftar paket dengan pesan berhasil.
+        return redirect()
+            ->route('admin.subscription-packages.index')
+            ->with('success', 'Pilihan paket langganan berhasil ditambahkan!');
     }
 
     /**
-     * Display the specified resource.
+     * Halaman detail admin belum digunakan.
      */
     public function show(string $id)
     {
@@ -79,22 +99,25 @@ class SubscriptionPackageController extends Controller
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Menampilkan formulir untuk mengubah paket langganan.
      */
     public function edit(string $id)
     {
+        // Ambil paket yang akan diedit; hentikan dengan 404 jika tidak ditemukan.
         $subscriptionPackage = SubscriptionPackage::findOrFail($id);
 
         return view('admin.subscription-packages.edit', compact('subscriptionPackage'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memvalidasi dan memperbarui data paket langganan.
      */
     public function update(Request $request, string $id)
     {
+        // Pastikan paket tujuan tersedia sebelum memperbarui datanya.
         $subscriptionPackage = SubscriptionPackage::findOrFail($id);
 
+        // Validasi perubahan data paket.
         $validateData = $request->validate([
             'name' => ['required', 'string', 'max:20'],
             'description' => ['required', 'string', 'max:255'],
@@ -102,19 +125,54 @@ class SubscriptionPackageController extends Controller
             'prices' => ['required', 'numeric'],
         ]);
 
+        // Simpan perubahan yang sudah tervalidasi.
         $subscriptionPackage->update($validateData);
-        return redirect()->route('admin.subscription-packages.index')->with('success', 'Paket langganan berhasil diperbarui!');
+
+        // Kembali ke daftar paket dengan pesan berhasil.
+        return redirect()
+            ->route('admin.subscription-packages.index')
+            ->with('success', 'Paket langganan berhasil diperbarui!');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus paket langganan yang dipilih.
      */
     public function destroy(string $id)
     {
+        // Cari paket yang akan dihapus atau kembalikan 404 jika tidak ditemukan.
         $subscriptionPackage = SubscriptionPackage::findOrFail($id);
 
         $subscriptionPackage->delete();
 
-        return redirect()->route('admin.subscription-packages.index')->with('success', 'Paket langganan berhasil dihapus!');
+        // Kembali ke daftar paket setelah penghapusan.
+        return redirect()
+            ->route('admin.subscription-packages.index')
+            ->with('success', 'Paket langganan berhasil dihapus!');
+    }
+
+    /**
+     * Menampilkan halaman checkout untuk paket langganan yang dipilih.
+     */
+    public function checkoutpage(SubscriptionPackage $subscriptionPackage)
+    {
+        // Kirim detail paket terpilih ke halaman checkout.
+        return view('user.subscription-packages.checkout', compact('subscriptionPackage'));
+    }
+
+    /**
+     * Mencatat pembelian paket dan mengaktifkannya selama 30 hari.
+     */
+    public function purchase(Request $request, SubscriptionPackage $subscriptionPackage)
+    {
+        // Simpan langganan untuk pengguna yang sedang login dan aktifkan selama 30 hari.
+        $request->user()->SubscriptionPackageUser()->create([
+            'subscription_package_id' => $subscriptionPackage->id,
+            'expired_date' => now()->addDays(30)->toDateString(),
+        ]);
+
+        // Arahkan pengguna ke beranda dengan notifikasi pembelian berhasil.
+        return redirect()
+            ->route('home')
+            ->with('success', 'Paket langganan berhasil dibeli!');
     }
 }

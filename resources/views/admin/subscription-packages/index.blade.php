@@ -4,8 +4,10 @@
     <div class="container mt-5">
         <div class="d-flex justify-content-content-between align-items-center mb-3">
             <h2>Tambah Paket Langganan</h2>
-            <a href="{{ route('admin.subscription-packages.create') }}" class="justify-content-end ms-auto btn btn-primary">Tambah
-                Paket Langganan</a>
+            <div class="d-flex gap-2 ms-auto">
+                <a href="{{ route('admin.exports.subscription-packages') }}" class="btn btn-outline-success">Ekspor Excel</a>
+                <a href="{{ route('admin.subscription-packages.create') }}" class="btn btn-primary">Tambah Paket Langganan</a>
+            </div>
         </div>
         @if (session('success'))
             <div class="alert alert-success">

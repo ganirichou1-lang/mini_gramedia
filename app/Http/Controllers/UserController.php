@@ -10,6 +10,17 @@ use Illuminate\Validation\Rules\Password; // password
 
 class UserController extends Controller
 {
+    public function profile(Request $request)
+    {
+        $user = $request->user();
+        $purchasedPackages = $user->SubscriptionPackageUser()
+            ->with('SubscriptionPackage')
+            ->latest()
+            ->get();
+
+        return view('user.profile', compact('user', 'purchasedPackages'));
+    }
+
     // Request -> mengambil value data: bisa dari input atau url
     public function register(Request $request)
     {
