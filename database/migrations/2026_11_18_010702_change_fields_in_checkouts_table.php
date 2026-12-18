@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -15,6 +16,12 @@ return new class extends Migration
             $table->string('payment_method')->change();
             $table->string('status')->change();
         });
+
+        // Di PostgreSQL, ENUM lama tersimpan sebagai CHECK constraint yang tidak ikut terhapus oleh change().
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE checkouts DROP CONSTRAINT IF EXISTS checkouts_payment_method_check');
+            DB::statement('ALTER TABLE checkouts DROP CONSTRAINT IF EXISTS checkouts_status_check');
+        }
     }
 
     /**

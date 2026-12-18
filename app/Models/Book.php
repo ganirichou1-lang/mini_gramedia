@@ -52,12 +52,12 @@ class Book extends Model
 
         // Ambil nama file dan subfolder covers jika ada
         if (preg_match('~(covers/[^\s?#\'"]+)~i', $this->cover, $matches)) {
-            return asset('storage/' . $matches[1]);
+            return $this->storageUrl($matches[1]);
         }
 
         // Jika URL atau path mengandung kata 'storage/'
         if (preg_match('#storage/(.*)$#i', $this->cover, $matches)) {
-            return asset('storage/' . $matches[1]);
+            return $this->storageUrl($matches[1]);
         }
 
         // Jika URL eksternal valid
@@ -65,6 +65,17 @@ class Book extends Model
             return $this->cover;
         }
 
-        return asset('storage/' . ltrim($this->cover, '/'));
+        return $this->storageUrl(ltrim($this->cover, '/'));
+    }
+
+    /**
+     * URL berkas di disk "public": lewat symlink /storage di lokal,
+     * atau lewat route berkas.show saat berkas disimpan di database (Vercel).
+     */
+    private function storageUrl(string $path): string
+    {
+        return config('filesystems.disks.public.driver') === 'database'
+            ? route('berkas.show', $path)
+            : asset('storage/'.$path);
     }
 }

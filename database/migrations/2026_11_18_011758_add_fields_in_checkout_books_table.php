@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('checkout_books', function (Blueprint $table) {
-            $table->foreignId('subscription_package_id')->nullable()->constrained('subscription_packages')->onDelete('cascade');
+            // Kolom ini sudah dibuat oleh migrasi 2026_11_05_000001; hanya ditambahkan bila belum ada.
+            if (! Schema::hasColumn('checkout_books', 'subscription_package_id')) {
+                $table->foreignId('subscription_package_id')->nullable()->constrained('subscription_packages')->onDelete('cascade');
+            }
             $table->integer('price');
         });
     }

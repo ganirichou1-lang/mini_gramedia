@@ -11,6 +11,19 @@ use App\Http\Controllers\SubscriptionPackageController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
+// Sampul buku saat disk "public" memakai driver database (Vercel): disajikan lewat Laravel,
+// menggantikan symlink public/storage. Di lokal, symlink biasa tetap dipakai.
+if (config('filesystems.disks.public.driver') === 'database') {
+    Route::get('/berkas/{path}', function (string $path) {
+        abort_unless(str_starts_with($path, 'covers/') && \Illuminate\Support\Facades\Storage::disk('public')->exists($path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->response($path, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    })->where('path', '.*')->name('berkas.show');
+}
+
 // Halaman publik yang dapat diakses tanpa login.
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/search', [HomeController::class, 'search'])->name('search');

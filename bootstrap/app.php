@@ -22,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'isAdmin' => IsAdmin::class,
         ]);
 
+        // Di Vercel, permintaan HTTPS diteruskan lewat proxy; percayai header-nya agar URL tetap https://.
+        if (env('VERCEL')) {
+            $middleware->trustProxies(at: '*');
+        }
+
         $middleware->preventRequestForgery(except: [
             'payments/midtrans-notification',
         ]);
